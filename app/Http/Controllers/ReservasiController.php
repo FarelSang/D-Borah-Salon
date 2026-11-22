@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reservasi;
+use App\Models\Layanan;
+use App\Models\Busana;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,9 +19,20 @@ class ReservasiController extends Controller
         return view('reservasi.index', compact('reservasi'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        return view('reservasi.create');
+        $layanan = Layanan::where('status', 'aktif')->get();
+        $busana = Busana::all();
+
+        $jenisTerpilih = $request->query('jenis');
+        $idTerpilih = $request->query('id');
+
+        return view('reservasi.create', compact(
+            'layanan',
+            'busana',
+            'jenisTerpilih',
+            'idTerpilih'
+        ));
     }
 
     public function store(Request $request)

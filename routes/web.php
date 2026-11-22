@@ -20,6 +20,12 @@ use App\Http\Controllers\Admin\JadwalController as AdminJadwalController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/katalog', [KatalogLayananController::class, 'index'])
+    ->name('katalog.index');
+
+Route::get('/katalog/{jenis}/{id}', [KatalogLayananController::class, 'detail'])
+    ->name('katalog.show');
+
 Route::get('/layanan', [KatalogLayananController::class, 'index'])
     ->name('layanan.index');
 
@@ -80,11 +86,13 @@ Route::prefix('admin')
         Route::resource('layanan', AdminLayananController::class)
             ->except(['show']);
 
-        Route::get('/busana', [AdminBusanaController::class, 'index'])
-            ->name('busana.index');
+        Route::resource('busana', AdminBusanaController::class)->except(['show']);
 
         Route::get('/reservasi', [AdminReservasiController::class, 'index'])
             ->name('reservasi.index');
+
+        Route::get('/reservasi/export', [AdminReservasiController::class, 'export'])
+            ->name('reservasi.export');
 
         Route::get('/reservasi/{id}', [AdminReservasiController::class, 'show'])
             ->name('reservasi.show');
@@ -95,6 +103,25 @@ Route::prefix('admin')
         Route::get('/jadwal', [AdminJadwalController::class, 'index'])
             ->name('jadwal.index');
 
-        Route::get('/profil', function () {return view('admin.profil');})
+        Route::post('/jadwal/blokir', [AdminJadwalController::class, 'storeBlokir'])
+            ->name('jadwal.blokir.store');
+
+        Route::delete('/jadwal/blokir/{id}', [AdminJadwalController::class, 'destroyBlokir'])
+            ->name('jadwal.blokir.destroy');
+
+        Route::post('/jadwal/ketersediaan', [AdminJadwalController::class, 'storeKetersediaan'])
+            ->name('jadwal.ketersediaan.store');
+
+        Route::delete('/jadwal/ketersediaan/{id}', [AdminJadwalController::class, 'destroyKetersediaan'])
+            ->name('jadwal.ketersediaan.destroy');
+
+        Route::put('/jadwal/ketersediaan/{id}', [AdminJadwalController::class, 'updateKetersediaan'])
+            ->name('jadwal.ketersediaan.update');
+
+
+
+        Route::get('/profil', function () {
+            return view('admin.profil');
+        })
             ->name('profil');
     });

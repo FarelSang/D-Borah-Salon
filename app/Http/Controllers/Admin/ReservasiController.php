@@ -4,14 +4,43 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Reservasi;
+use App\Exports\ReservasiExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ReservasiController extends Controller
 {
     public function index()
     {
-        $reservasi = Reservasi::with(['user', 'detailReservasi', 'pembayaran'])
-            ->latest()
-            ->get();
+        $query = Reservasi::with(['user', 'detailReservasi', 'pembayaran']);
+
+        if (request('search')) {
+            $search = request('search');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_reservasi', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($user) use ($search) {
+                        $user->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        if (request('status')) {
+            $query->where('status', request('status'));
+        }
+
+        if (request('kategori_pesanan') === 'layanan') {
+            $query->whereHas('detailReservasi', function ($detail) {
+                $detail->whereNotNull('id_layanan');
+            });
+        }
+
+        if (request('kategori_pesanan') === 'busana') {
+            $query->whereHas('detailReservasi', function ($detail) {
+                $detail->whereNotNull('id_detail_busana');
+            });
+        }
+
+        $reservasi = $query->latest()->paginate(10)->withQueryString();
 
         return view('admin.reservasi', compact('reservasi'));
     }
@@ -26,5 +55,13 @@ class ReservasiController extends Controller
         ])->findOrFail($id);
 
         return view('admin.reservasi.show', compact('reservasi'));
+    }
+
+    public function export()
+    {
+        return Excel::download(
+            new ReservasiExport,
+            'data-reservasi-' . date('Y-m-d') . '.xlsx'
+        );
     }
 }

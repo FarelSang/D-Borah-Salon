@@ -1,4 +1,3 @@
-```blade
 @extends('layouts.auth')
 
 @section('title', "Daftar Akun - D'Borah Salon & Wedding")
