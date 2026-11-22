@@ -27,7 +27,7 @@
                     class="{{ request()->routeIs('home') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Beranda</a>
                 <a href="{{ route('layanan.index') }}"
                     class="{{ request()->routeIs('layanan.index') || request()->routeIs('user.detail-*') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Layanan</a>
-                {{-- <a href="{{ route('user.cek-jadwal') }}" class="{{ request()->routeIs('user.cek-jadwal') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Cek Jadwal</a> --}}
+                <a href="{{ route('cek-jadwal') }}" class="{{ request()->routeIs('cek-jadwal.index') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Cek Jadwal</a>
             </nav>
             <div class="flex items-center gap-4">
                 <a href="{{ route('layanan.index') }}" class="text-slate-500 hover:text-navy-800 transition p-2"

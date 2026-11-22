@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LayananKetersediaan;
 use App\Models\BlokirJadwal;
 use App\Models\Layanan;
+use App\Models\Reservasi;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -47,6 +48,11 @@ class JadwalController extends Controller
             ->whereDate('tanggal_selesai', '>=', $calendarStart->toDateString())
             ->get();
 
+        $reservasiKalender = \App\Models\Reservasi::whereMonth('tanggal_acara', $currentMonth->month)
+            ->whereYear('tanggal_acara', $currentMonth->year)
+            ->whereNotIn('status', ['ditolak', 'dibatalkan'])
+            ->get();
+
         $calendarDays = [];
 
         $calendarDays = [];
@@ -62,6 +68,9 @@ class JadwalController extends Controller
                         Carbon::parse($blokir->tanggal_mulai)->startOfDay(),
                         Carbon::parse($blokir->tanggal_selesai)->endOfDay()
                     );
+                }),
+                'isBooked' => $reservasiKalender->contains(function ($reservasi) use ($calendarStart) {
+                    return Carbon::parse($reservasi->tanggal_acara)->isSameDay($calendarStart);
                 }),
             ];
 
@@ -94,6 +103,16 @@ class JadwalController extends Controller
 
         $daftarLayanan = Layanan::orderBy('nama_layanan')->get();
 
+        $reservasiTanggal = Reservasi::with([
+            'user',
+            'detailReservasi.layanan',
+            'detailReservasi.detailBusana'
+        ])
+            ->whereDate('tanggal_acara', $selectedDate)
+            ->whereNotIn('status', ['ditolak', 'dibatalkan'])
+            ->orderBy('waktu_acara')
+            ->get();
+
         $semuaKetersediaan = LayananKetersediaan::with('layanan')
             ->where('status', true)
             ->orderBy('hari')
@@ -105,6 +124,7 @@ class JadwalController extends Controller
             'semuaKetersediaan',
             'blokirJadwal',
             'daftarLayanan',
+            'reservasiTanggal',
             'currentMonth',
             'calendarDays',
             'selectedDate',

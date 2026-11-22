@@ -8,6 +8,7 @@ use App\Http\Controllers\KatalogBusanaController;
 use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CekJadwalController;
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
@@ -16,7 +17,7 @@ use App\Http\Controllers\Admin\BusanaController as AdminBusanaController;
 use App\Http\Controllers\Admin\ReservasiController as AdminReservasiController;
 use App\Http\Controllers\Admin\PembayaranController as AdminPembayaranController;
 use App\Http\Controllers\Admin\JadwalController as AdminJadwalController;
-
+use App\Http\Controllers\Admin\ProfilController as AdminProfilController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -34,6 +35,8 @@ Route::get('/layanan/{id}', [KatalogLayananController::class, 'show'])
 
 Route::get('/busana', [KatalogBusanaController::class, 'index'])
     ->name('busana.index');
+
+Route::get('/cek-jadwal', [CekJadwalController::class, 'index'])->name('cek-jadwal');
 
 Route::get('/busana/{id}', [KatalogBusanaController::class, 'show'])
     ->name('busana.show');
@@ -69,6 +72,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/reservasi', [ReservasiController::class, 'store'])
         ->name('reservasi.store');
 
+    Route::get('/pembayaran', [ReservasiController::class, 'pembayaran'])
+        ->name('pembayaran');
+
+    Route::post('/reservasi/konfirmasi', [ReservasiController::class, 'konfirmasi'])
+        ->name('reservasi.konfirmasi');
+
     Route::get('/reservasi/{id}', [ReservasiController::class, 'show'])
         ->name('reservasi.show');
 });
@@ -97,6 +106,12 @@ Route::prefix('admin')
         Route::get('/reservasi/{id}', [AdminReservasiController::class, 'show'])
             ->name('reservasi.show');
 
+        Route::post('/reservasi/{id}/konfirmasi-pembayaran', [AdminReservasiController::class, 'konfirmasiPembayaran'])
+            ->name('reservasi.konfirmasi-pembayaran');
+
+        Route::post('/reservasi/{id}/tolak-pembayaran', [AdminReservasiController::class, 'tolakPembayaran'])
+            ->name('reservasi.tolak-pembayaran');
+
         Route::get('/pembayaran', [AdminPembayaranController::class, 'index'])
             ->name('pembayaran.index');
 
@@ -118,10 +133,9 @@ Route::prefix('admin')
         Route::put('/jadwal/ketersediaan/{id}', [AdminJadwalController::class, 'updateKetersediaan'])
             ->name('jadwal.ketersediaan.update');
 
+        Route::get('/pembayaran/export', [AdminPembayaranController::class, 'export'])
+            ->name('pembayaran.export');
 
-
-        Route::get('/profil', function () {
-            return view('admin.profil');
-        })
-            ->name('profil');
+        Route::get('/profil', [AdminProfilController::class, 'index'])->name('profil');
+        Route::put('/profil', [AdminProfilController::class, 'update'])->name('profil.update');
     });

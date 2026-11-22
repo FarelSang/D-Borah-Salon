@@ -53,9 +53,11 @@
                             ]) }}"
                                 class="p-2.5 rounded-xl transition
                                     {{ !$day['isCurrentMonth'] ? 'text-slate-300' : 'text-slate-700 hover:bg-slate-100' }}
-                                    {{ $day['isSelected'] ? 'bg-blue-600 text-white font-bold shadow-sm hover:bg-blue-700' : '' }}
-                                    {{ $day['isToday'] && !$day['isSelected'] ? 'border border-blue-500 text-blue-600 font-bold' : '' }}
-                                    {{ $day['isBlocked'] && !$day['isSelected'] && !$day['isToday'] ? 'bg-red-100 text-red-600 font-bold' : '' }}">
+                                    {{ $day['isBooked'] ? 'bg-green-100 text-green-700 font-bold hover:bg-green-200' : '' }}
+                                    {{ $day['isSelected'] && !$day['isBooked'] ? 'bg-blue-600 text-white font-bold shadow-sm hover:bg-blue-700' : '' }}
+                                    {{ $day['isSelected'] && $day['isBooked'] ? 'ring-2 ring-green-600 font-bold' : '' }}
+                                    {{ $day['isToday'] && !$day['isSelected'] && !$day['isBooked'] ? 'border border-blue-500 text-blue-600 font-bold' : '' }}
+                                    {{ $day['isBlocked'] && !$day['isBooked'] && !$day['isSelected'] && !$day['isToday'] ? 'bg-red-100 text-red-600 font-bold' : '' }}">
                                 {{ $day['date']->format('j') }}
                             </a>
                         @endforeach
@@ -74,7 +76,45 @@
 
 
                     <div class="space-y-3">
+                        @if ($reservasiTanggal->isNotEmpty())
+                            <div class="mb-4">
+                                <p class="text-xs font-bold text-green-700 mb-3">
+                                    Reservasi Pelanggan ({{ $reservasiTanggal->count() }})
+                                </p>
 
+                                @foreach ($reservasiTanggal as $reservasi)
+                                    <div class="p-4 mb-3 rounded-xl border border-green-200 bg-green-50">
+                                        <div class="flex justify-between items-start gap-2">
+                                            <div>
+                                                <p class="text-sm font-bold text-slate-800">
+                                                    {{ $reservasi->user->name ?? 'Pelanggan' }}
+                                                </p>
+                                                <p class="text-xs text-slate-500 mt-1">
+                                                    {{ $reservasi->kode_reservasi }}
+                                                </p>
+                                            </div>
+
+                                            <span
+                                                class="px-2 py-1 rounded-full bg-green-100 text-green-700 text-[10px] font-bold">
+                                                {{ ucfirst($reservasi->status) }}
+                                            </span>
+                                        </div>
+
+                                        <div class="mt-3 text-xs text-slate-600 space-y-1.5">
+                                            <p>
+                                                <span class="font-semibold">Jam:</span>
+                                                {{ $reservasi->waktu_acara ?? '-' }}
+                                            </p>
+
+                                            <p>
+                                                <span class="font-semibold">Layanan:</span>
+                                                {{ $reservasi->detailReservasi->map(fn($detail) => $detail->layanan?->nama_layanan)->filter()->unique()->implode(', ') ?: 'Penyewaan Busana' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                         @if ($blokirJadwal->isNotEmpty())
                             <div class="mb-2">
                                 <p class="text-xs font-bold text-red-600 mb-2">Jadwal Diblokir</p>

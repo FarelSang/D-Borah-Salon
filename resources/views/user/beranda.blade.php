@@ -258,7 +258,7 @@
                 </p>
 
                 <div class="flex flex-col sm:flex-row justify-center gap-4 pt-3">
-                    <a href="{{ route('layanan.index') }}"
+                    <a href="{{ route('reservasi.index') }}"
                         class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white text-navy-900 text-sm font-bold hover:bg-blue-50 transition shadow-lg">
                         Mulai Reservasi
                         <i class="w-4 h-4" data-lucide="arrow-right"></i>

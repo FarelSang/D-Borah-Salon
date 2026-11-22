@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Reservasi;
 use App\Exports\ReservasiExport;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Models\Pembayaran;
 
 class ReservasiController extends Controller
 {
@@ -54,7 +55,7 @@ class ReservasiController extends Controller
             'pembayaran'
         ])->findOrFail($id);
 
-        return view('admin.reservasi.show', compact('reservasi'));
+        return view('admin.reservasi-detail', compact('reservasi'));
     }
 
     public function export()
@@ -63,5 +64,45 @@ class ReservasiController extends Controller
             new ReservasiExport,
             'data-reservasi-' . date('Y-m-d') . '.xlsx'
         );
+    }
+
+    public function konfirmasiPembayaran($id)
+    {
+        $reservasi = Reservasi::with('pembayaran')->findOrFail($id);
+
+        foreach ($reservasi->pembayaran as $pembayaran) {
+            if ($pembayaran->status === 'menunggu') {
+                $pembayaran->update([
+                    'status' => 'berhasil',
+                ]);
+
+                $reservasi->update([
+                    'status' => 'dikonfirmasi',
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.reservasi.show', $id)
+            ->with('success', 'Pembayaran berhasil dikonfirmasi.');
+    }
+
+    public function tolakPembayaran($id)
+    {
+        $reservasi = Reservasi::with('pembayaran')->findOrFail($id);
+
+        foreach ($reservasi->pembayaran as $pembayaran) {
+            if ($pembayaran->status === 'menunggu') {
+                $pembayaran->update([
+                    'status' => 'ditolak',
+                ]);
+
+                $reservasi->update([
+                    'status' => 'ditolak',
+                ]);
+            }
+        }
+
+        return redirect()->route('admin.reservasi.show', $id)
+            ->with('success', 'Pembayaran berhasil ditolak.');
     }
 }
