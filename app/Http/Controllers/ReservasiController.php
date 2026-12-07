@@ -6,6 +6,8 @@ use App\Models\Reservasi;
 use App\Models\Layanan;
 use App\Models\Busana;
 use App\Models\DetailBusana;
+use App\Models\BlokirJadwal;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\DetailReservasi;
@@ -20,17 +22,46 @@ class ReservasiController extends Controller
         $layanan = Layanan::where('status', 'aktif')->get();
 
         $busana = Busana::with('detailBusana')
-            ->where('status', 'tersedia')
+            ->where('status', 'aktif')
             ->get();
 
         $jenisTerpilih = $request->query('jenis');
         $idTerpilih = $request->query('id');
 
+        $tanggalBlokir = BlokirJadwal::whereNull('id_layanan')
+            ->get()
+            ->flatMap(function ($item) {
+                $mulai = Carbon::parse($item->tanggal_mulai);
+                $selesai = Carbon::parse($item->tanggal_selesai);
+                $tanggal = [];
+
+                while ($mulai->lte($selesai)) {
+                    $tanggal[] = $mulai->format('Y-m-d');
+                    $mulai->addDay();
+                }
+
+                return $tanggal;
+            })
+            ->unique()
+            ->values()
+            ->toArray();
+        $tanggalTerisi = Reservasi::whereIn('status', ['menunggu', 'dikonfirmasi'])
+            ->whereDate('tanggal_acara', '>=', today())
+            ->pluck('tanggal_acara')
+            ->map(function ($tanggal) {
+                return Carbon::parse($tanggal)->format('Y-m-d');
+            })
+            ->unique()
+            ->values()
+            ->toArray();
+
         return view('user.formulir-reservasi', compact(
             'layanan',
             'busana',
             'jenisTerpilih',
-            'idTerpilih'
+            'idTerpilih',
+            'tanggalBlokir',
+            'tanggalTerisi'
         ));
     }
 
@@ -38,16 +69,47 @@ class ReservasiController extends Controller
     {
         $layanan = Layanan::where('status', 'aktif')->get();
 
-        $busana = Busana::with('detailBusana')->get();
+        $busana = Busana::with('detailBusana')
+            ->where('status', 'aktif')
+            ->get();
 
         $jenisTerpilih = request('jenis');
         $idTerpilih = request('id');
 
+        $tanggalBlokir = BlokirJadwal::whereNull('id_layanan')
+            ->get()
+            ->flatMap(function ($item) {
+                $mulai = Carbon::parse($item->tanggal_mulai);
+                $selesai = Carbon::parse($item->tanggal_selesai);
+                $tanggal = [];
+
+                while ($mulai->lte($selesai)) {
+                    $tanggal[] = $mulai->format('Y-m-d');
+                    $mulai->addDay();
+                }
+
+                return $tanggal;
+            })
+            ->unique()
+            ->values()
+            ->toArray();
+
+        $tanggalTerisi = Reservasi::whereIn('status', ['menunggu', 'dikonfirmasi'])
+            ->whereDate('tanggal_acara', '>=', today())
+            ->pluck('tanggal_acara')
+            ->map(function ($tanggal) {
+                return Carbon::parse($tanggal)->format('Y-m-d');
+            })
+            ->unique()
+            ->values()
+            ->toArray();
         return view('user.formulir-reservasi', compact(
             'layanan',
             'busana',
             'jenisTerpilih',
-            'idTerpilih'
+            'idTerpilih',
+            'tanggalBlokir',
+            'tanggalTerisi'
         ));
     }
 

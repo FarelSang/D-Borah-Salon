@@ -27,7 +27,9 @@
                     class="{{ request()->routeIs('home') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Beranda</a>
                 <a href="{{ route('layanan.index') }}"
                     class="{{ request()->routeIs('layanan.index') || request()->routeIs('user.detail-*') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Layanan</a>
-                <a href="{{ route('cek-jadwal') }}" class="{{ request()->routeIs('cek-jadwal.index') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Cek Jadwal</a>
+                <a href="{{ route('cek-jadwal') }}"
+                    class="{{ request()->routeIs('cek-jadwal.index') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Cek
+                    Jadwal</a>
             </nav>
             <div class="flex items-center gap-4">
                 <a href="{{ route('layanan.index') }}" class="text-slate-500 hover:text-navy-800 transition p-2"
@@ -69,10 +71,16 @@
                                 </p>
                             </div>
 
-                            <a href="{{ route('dashboard') }}"
+                            <a href="{{ route('user.profil-saya') }}"
                                 class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition">
                                 <i data-lucide="user-round" class="w-4 h-4"></i>
                                 Profil Saya
+                            </a>
+
+                            <a href="{{ route('history-reservasi') }}"
+                                class="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 transition">
+                                <i data-lucide="history" class="w-4 h-4"></i>
+                                History Reservasi
                             </a>
 
                             <form action="{{ route('logout') }}" method="POST">

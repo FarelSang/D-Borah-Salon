@@ -10,3 +10,28 @@
     --color-navy-900: #0f275e;
     --color-navy-950: #0a193d;
 }
+
+
+/* Scrollbar khusus card reservasi */
+.reservasi-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.reservasi-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.reservasi-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+.reservasi-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Firefox */
+.reservasi-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}

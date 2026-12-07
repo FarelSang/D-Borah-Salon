@@ -9,6 +9,8 @@ use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CekJadwalController;
+use App\Http\Controllers\HistoryReservasiController;
+use App\Http\Controllers\ProfilController;
 
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
@@ -80,6 +82,18 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/reservasi/{id}', [ReservasiController::class, 'show'])
         ->name('reservasi.show');
+
+    Route::get('/history-reservasi', [HistoryReservasiController::class, 'index'])
+        ->name('history-reservasi');
+
+    Route::get('/profil-saya', [ProfilController::class, 'index'])
+        ->name('user.profil-saya');
+
+    Route::put('/profil-saya', [ProfilController::class, 'update'])
+        ->name('user.profil-saya.update');
+
+    Route::put('/profil-saya/password', [ProfilController::class, 'updatePassword'])
+        ->name('user.profil-saya.password');
 });
 
 Route::prefix('admin')
