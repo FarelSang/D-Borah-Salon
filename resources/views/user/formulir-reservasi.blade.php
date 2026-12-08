@@ -478,9 +478,10 @@
                     if (!this.checked) {
                         pilihanUkuran.forEach(function(ukuran) {
                             ukuran.checked = false;
-                        });
 
-                        target.querySelectorAll('.input-jumlah').forEach(function(jumlah) {
+                            const container = ukuran.closest('.rounded-lg');
+                            const jumlah = container.querySelector('.input-jumlah');
+
                             jumlah.disabled = true;
                             jumlah.value = 1;
                         });
@@ -495,32 +496,26 @@
                     const container = ukuran.closest('.rounded-lg');
                     const jumlah = container.querySelector('.input-jumlah');
 
+                    ukuran.addEventListener('change', function() {
+                        jumlah.disabled = !this.checked;
+
+                        if (this.checked) {
+                            jumlah.value = 1;
+                            jumlah.max = jumlah.dataset.stok;
+                        } else {
+                            jumlah.value = 1;
+                        }
+                    });
+
                     jumlah.addEventListener('input', function() {
                         const stok = parseInt(this.dataset.stok);
 
                         if (this.value === '') return;
 
-                        let nilai = parseInt(this.value);
+                        const nilai = parseInt(this.value);
 
-                        if (nilai > stok) {
-                            this.value = stok;
-                        }
-
-                        if (nilai < 1) {
-                            this.value = 1;
-                        }
-                    });
-
-                    ukuran.addEventListener('change', function() {
-                        jumlah.disabled = !this.checked;
-
-                        if (this.checked) {
-                            jumlah.max = jumlah.dataset.stok;
-                            jumlah.value = 1;
-                        } else {
-                            jumlah.disabled = true;
-                            jumlah.value = 1;
-                        }
+                        if (nilai > stok) this.value = stok;
+                        if (nilai < 1) this.value = 1;
                     });
                 });
             });
