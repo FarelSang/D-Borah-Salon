@@ -161,10 +161,9 @@
                                     Nomor WhatsApp
                                 </label>
 
-                                <input type="tel" id="no_hp" name="no_hp"
+                                <input type="tel" name="no_hp" pattern="[0-9]{10,15}" minlength="10" maxlength="15"
                                     value="{{ old('no_hp', $user->no_hp) }}"
                                     placeholder="08xxxxxxxxxx"
-                                    maxlength="20"
                                     class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-900/10 focus:border-navy-800 focus:bg-white transition">
 
                                 @error('no_hp')

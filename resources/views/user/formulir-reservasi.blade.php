@@ -139,8 +139,8 @@
 
                                                                         <label
                                                                             class="flex items-start gap-2 cursor-pointer">
-                                                                            <input type="radio"
-                                                                                name="ukuran_busana[{{ $b->id_busana }}]"
+                                                                            <input type="checkbox"
+                                                                                name="ukuran_busana[{{ $b->id_busana }}][]"
                                                                                 value="{{ $detail->id_detail_busana }}"
                                                                                 class="pilihan-ukuran rounded border-slate-300 text-navy-900 focus:ring-navy-900 mt-0.5">
 
@@ -164,7 +164,7 @@
                                                                             </span>
 
                                                                             <input type="number"
-                                                                                name="jumlah_busana[{{ $b->id_busana }}]"
+                                                                                name="jumlah_busana[{{ $b->id_busana }}][{{ $detail->id_detail_busana }}]"
                                                                                 class="input-jumlah w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400 transition"
                                                                                 value="1" min="1"
                                                                                 max="{{ $detail->stok }}"
@@ -465,17 +465,18 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-
             document.querySelectorAll('.checkbox-busana').forEach(function(checkbox) {
                 const target = document.getElementById(checkbox.dataset.target);
 
                 if (!target) return;
 
+                const pilihanUkuran = target.querySelectorAll('.pilihan-ukuran');
+
                 checkbox.addEventListener('change', function() {
                     target.classList.toggle('hidden', !this.checked);
 
                     if (!this.checked) {
-                        target.querySelectorAll('.pilihan-ukuran').forEach(function(ukuran) {
+                        pilihanUkuran.forEach(function(ukuran) {
                             ukuran.checked = false;
                         });
 
@@ -490,34 +491,40 @@
                     target.classList.remove('hidden');
                 }
 
-                const jumlah = target.querySelector(
-                    'input[name="jumlah_busana[' + checkbox.value + ']"]'
-                );
+                pilihanUkuran.forEach(function(ukuran) {
+                    const container = ukuran.closest('.rounded-lg');
+                    const jumlah = container.querySelector('.input-jumlah');
 
-                target.querySelectorAll('.pilihan-ukuran').forEach(function(ukuran) {
+                    jumlah.addEventListener('input', function() {
+                        const stok = parseInt(this.dataset.stok);
 
-                    ukuran.addEventListener('change', function() {
-                        if (!jumlah) return;
+                        if (this.value === '') return;
 
-                        jumlah.disabled = !this.checked;
+                        let nilai = parseInt(this.value);
 
-                        if (this.checked) {
-                            jumlah.max = this.closest('.rounded-lg')
-                                .querySelector('.input-jumlah')
-                                ?.dataset.stok || jumlah.max;
-                        } else {
-                            jumlah.value = 1;
+                        if (nilai > stok) {
+                            this.value = stok;
+                        }
+
+                        if (nilai < 1) {
+                            this.value = 1;
                         }
                     });
 
-                    if (ukuran.checked && jumlah) {
-                        jumlah.disabled = false;
-                    }
+                    ukuran.addEventListener('change', function() {
+                        jumlah.disabled = !this.checked;
+
+                        if (this.checked) {
+                            jumlah.max = jumlah.dataset.stok;
+                            jumlah.value = 1;
+                        } else {
+                            jumlah.disabled = true;
+                            jumlah.value = 1;
+                        }
+                    });
                 });
             });
-
         });
-
 
         document.addEventListener('DOMContentLoaded', function() {
             const calendarDays = document.getElementById('calendarDays');
