@@ -124,10 +124,12 @@ class ReservasiController extends Controller
             'id_busana.*' => 'distinct|exists:busana,id_busana',
 
             'ukuran_busana' => 'nullable|array',
-            'ukuran_busana.*' => 'nullable|exists:detail_busana,id_detail_busana',
+            'ukuran_busana.*' => 'nullable|array',
+            'ukuran_busana.*.*' => 'required|integer|exists:detail_busana,id_detail_busana',
 
             'jumlah_busana' => 'nullable|array',
-            'jumlah_busana.*' => 'nullable|integer|min:1',
+            'jumlah_busana.*' => 'nullable|array',
+            'jumlah_busana.*.*' => 'required|integer|min:1',
 
             'tanggal_reservasi' => 'required|date|after_or_equal:today',
             'jam_reservasi' => 'required',
@@ -146,49 +148,58 @@ class ReservasiController extends Controller
                 ->withErrors(['id_layanan' => 'Layanan yang dipilih tidak tersedia.']);
         }
 
+
         $dataBusana = [];
 
         foreach ($request->id_busana ?? [] as $idBusana) {
-            $idDetail = $request->ukuran_busana[$idBusana] ?? null;
-            $jumlah = (int) ($request->jumlah_busana[$idBusana] ?? 1);
+            $ukuranTerpilih = $request->ukuran_busana[$idBusana] ?? [];
 
-            if (!$idDetail) {
-                return back()
-                    ->withInput()
-                    ->withErrors(['ukuran_busana' => 'Silakan pilih ukuran busana.']);
-            }
-
-            $detail = DetailBusana::with('busana')
-                ->where('id_detail_busana', $idDetail)
-                ->where('id_busana', $idBusana)
-                ->first();
-
-            if (!$detail) {
-                return back()
-                    ->withInput()
-                    ->withErrors(['ukuran_busana' => 'Ukuran busana tidak valid.']);
-            }
-
-            if ($jumlah < 1 || $jumlah > $detail->stok) {
+            if (empty($ukuranTerpilih)) {
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'jumlah_busana' => "Jumlah busana {$detail->busana->nama_busana} melebihi stok yang tersedia."
+                        'ukuran_busana' => 'Silakan pilih minimal satu ukuran untuk setiap busana.'
                     ]);
             }
 
-            $dataBusana[] = [
-                'id_busana' => $detail->id_busana,
-                'id_detail_busana' => $detail->id_detail_busana,
-                'nama_busana' => $detail->busana->nama_busana,
-                'ukuran' => $detail->ukuran,
-                'jumlah' => $jumlah,
-                'stok' => $detail->stok,
-                'harga' => $detail->busana->harga_sewa,
-                'subtotal' => $detail->busana->harga_sewa * $jumlah,
-                'foto' => $detail->busana->foto,
-            ];
+            foreach ($ukuranTerpilih as $idDetail) {
+                $jumlah = (int) ($request->jumlah_busana[$idBusana][$idDetail] ?? 1);
+
+                $detail = DetailBusana::with('busana')
+                    ->where('id_detail_busana', $idDetail)
+                    ->where('id_busana', $idBusana)
+                    ->first();
+
+                if (!$detail) {
+                    return back()
+                        ->withInput()
+                        ->withErrors([
+                            'ukuran_busana' => 'Ukuran busana tidak valid.'
+                        ]);
+                }
+
+                if ($jumlah < 1 || $jumlah > $detail->stok) {
+                    return back()
+                        ->withInput()
+                        ->withErrors([
+                            'jumlah_busana' => "Jumlah ukuran {$detail->ukuran} untuk busana {$detail->busana->nama_busana} melebihi stok yang tersedia."
+                        ]);
+                }
+
+                $dataBusana[] = [
+                    'id_busana' => $detail->id_busana,
+                    'id_detail_busana' => $detail->id_detail_busana,
+                    'nama_busana' => $detail->busana->nama_busana,
+                    'ukuran' => $detail->ukuran,
+                    'jumlah' => $jumlah,
+                    'stok' => $detail->stok,
+                    'harga' => $detail->busana->harga_sewa,
+                    'subtotal' => $detail->busana->harga_sewa * $jumlah,
+                    'foto' => $detail->busana->foto,
+                ];
+            }
         }
+
 
         $dataLayanan = $layanan->map(function ($l) {
             return [
