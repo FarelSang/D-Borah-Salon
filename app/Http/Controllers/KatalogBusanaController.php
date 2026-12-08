@@ -30,9 +30,6 @@ class KatalogBusanaController extends Controller
 
     public function show($id)
     {
-        $busana = Busana::with(['kategori', 'detailBusana'])
-            ->findOrFail($id);
-
-        return view('busana.show', compact('busana'));
+        return app(KatalogLayananController::class)->detail('busana', $id);
     }
 }

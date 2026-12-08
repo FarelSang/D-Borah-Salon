@@ -79,8 +79,6 @@ class KatalogLayananController extends Controller
 
     public function show($id)
     {
-        $layanan = Layanan::with('kategori')->findOrFail($id);
-
-        return view('user.detail-katalog', compact('layanan'));
+        return $this->detail('layanan', $id);
     }
 }

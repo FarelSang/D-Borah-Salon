@@ -24,7 +24,7 @@
                     </p>
                     <div class="pt-2">
                         <a class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800 transition shadow-md shadow-navy-900/10"
-                            href="{{ route('layanan.index') }}">
+                            href="{{ route('katalog.index') }}">
                             Lihat Layanan <i class="w-4 h-4" data-lucide="arrow-right"></i>
                         </a>
                     </div>
@@ -101,7 +101,7 @@
                         memberikan pengalaman terbaik sesuai kebutuhan dan keinginan Anda.
                     </p>
 
-                    <a href="{{ route('layanan.index') }}"
+                    <a href="{{ route('katalog.index') }}"
                         class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800 transition shadow-md">
                         Jelajahi Layanan Kami
                         <i class="w-4 h-4" data-lucide="arrow-right"></i>
@@ -264,7 +264,7 @@
                         <i class="w-4 h-4" data-lucide="arrow-right"></i>
                     </a>
 
-                    <a href="{{ route('layanan.index') }}"
+                    <a href="{{ route('katalog.index') }}"
                         class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl border border-white/30 text-white text-sm font-semibold hover:bg-white/10 transition">
                         Lihat Semua Layanan
                     </a>

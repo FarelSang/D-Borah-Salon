@@ -115,6 +115,7 @@ class ReservasiController extends Controller
 
     public function store(Request $request)
     {
+        //dd($request->all());
         $request->validate([
             'id_layanan' => 'required|array|min:1',
             'id_layanan.*' => 'required|distinct|exists:layanan,id_layanan',

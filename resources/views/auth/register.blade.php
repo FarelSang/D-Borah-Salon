@@ -64,7 +64,7 @@
                         <i class="w-4 h-4 text-slate-400 absolute left-4 top-3.5" data-lucide="phone"></i>
                         <input
                             class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-500/20 focus:border-navy-800 transition"
-                            placeholder="Nomor WhatsApp" type="tel" name="no_hp" value="{{ old('no_hp') }}"
+                            placeholder="Nomor WhatsApp" type="tel" name="no_hp" value="{{ old('no_hp') }}" pattern="[0-9]{10,15}" minlength="10" maxlength="15"
                             required />
                     </div>
                     @error('no_hp')

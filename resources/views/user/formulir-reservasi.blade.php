@@ -4,6 +4,17 @@
 
 @section('content')
     <main class="py-8 sm:py-12 bg-slate-50/50 min-h-screen">
+        @if ($errors->any())
+            <div class="bg-red-100 border border-red-300 text-red-700 p-4 rounded-xl mb-5">
+                <p class="font-bold mb-2">Terjadi kesalahan:</p>
+
+                <ul class="list-disc pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 lg:p-8">
                 <form action="{{ route('reservasi.store') }}" method="POST">
@@ -81,7 +92,6 @@
 
                                     <div
                                         class="h-[480px] overflow-y-auto overscroll-contain reservasi-scroll space-y-3 border border-slate-200 rounded-2xl p-3 bg-slate-50/70">
-
                                         @forelse ($busana as $b)
                                             <div class="busana-item border-b border-slate-200 pb-3 last:border-0 last:pb-0">
 
@@ -120,6 +130,7 @@
                                                             Pilih ukuran & jumlah
                                                         </p>
 
+
                                                         <div class="space-y-2">
                                                             @foreach ($b->detailBusana as $detail)
                                                                 @if ($detail->stok > 0)
@@ -128,7 +139,8 @@
 
                                                                         <label
                                                                             class="flex items-start gap-2 cursor-pointer">
-                                                                            <input type="checkbox" name="id_detail_busana[]"
+                                                                            <input type="radio"
+                                                                                name="ukuran_busana[{{ $b->id_busana }}]"
                                                                                 value="{{ $detail->id_detail_busana }}"
                                                                                 class="pilihan-ukuran rounded border-slate-300 text-navy-900 focus:ring-navy-900 mt-0.5">
 
@@ -152,7 +164,7 @@
                                                                             </span>
 
                                                                             <input type="number"
-                                                                                name="jumlah_busana[{{ $detail->id_detail_busana }}]"
+                                                                                name="jumlah_busana[{{ $b->id_busana }}]"
                                                                                 class="input-jumlah w-full px-3 py-2 rounded-lg border border-slate-200 text-xs text-slate-700 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-200 focus:border-purple-400 transition"
                                                                                 value="1" min="1"
                                                                                 max="{{ $detail->stok }}"
@@ -453,6 +465,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+
             document.querySelectorAll('.checkbox-busana').forEach(function(checkbox) {
                 const target = document.getElementById(checkbox.dataset.target);
 
@@ -460,28 +473,49 @@
 
                 checkbox.addEventListener('change', function() {
                     target.classList.toggle('hidden', !this.checked);
+
+                    if (!this.checked) {
+                        target.querySelectorAll('.pilihan-ukuran').forEach(function(ukuran) {
+                            ukuran.checked = false;
+                        });
+
+                        target.querySelectorAll('.input-jumlah').forEach(function(jumlah) {
+                            jumlah.disabled = true;
+                            jumlah.value = 1;
+                        });
+                    }
                 });
 
                 if (checkbox.checked) {
                     target.classList.remove('hidden');
                 }
 
-                target.querySelectorAll('.pilihan-ukuran').forEach(function(ukuran) {
-                    const jumlah = target.querySelector(
-                        'input[name="jumlah_busana[' + ukuran.value + ']"]'
-                    );
+                const jumlah = target.querySelector(
+                    'input[name="jumlah_busana[' + checkbox.value + ']"]'
+                );
 
-                    if (!jumlah) return;
+                target.querySelectorAll('.pilihan-ukuran').forEach(function(ukuran) {
 
                     ukuran.addEventListener('change', function() {
+                        if (!jumlah) return;
+
                         jumlah.disabled = !this.checked;
 
-                        if (!this.checked) {
+                        if (this.checked) {
+                            jumlah.max = this.closest('.rounded-lg')
+                                .querySelector('.input-jumlah')
+                                ?.dataset.stok || jumlah.max;
+                        } else {
                             jumlah.value = 1;
                         }
                     });
+
+                    if (ukuran.checked && jumlah) {
+                        jumlah.disabled = false;
+                    }
                 });
             });
+
         });
 
 

@@ -25,14 +25,14 @@
             <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
                 <a href="{{ route('home') }}"
                     class="{{ request()->routeIs('home') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Beranda</a>
-                <a href="{{ route('layanan.index') }}"
-                    class="{{ request()->routeIs('layanan.index') || request()->routeIs('user.detail-*') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Layanan</a>
+                <a href="{{ route('katalog.index') }}"
+                    class="{{ request()->routeIs('katalog.index') || request()->routeIs('user.detail-*') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Layanan</a>
                 <a href="{{ route('cek-jadwal') }}"
                     class="{{ request()->routeIs('cek-jadwal.index') ? 'text-navy-800 font-bold border-b-2 border-navy-800' : 'hover:text-navy-800' }} pb-1 transition">Cek
                     Jadwal</a>
             </nav>
             <div class="flex items-center gap-4">
-                <a href="{{ route('layanan.index') }}" class="text-slate-500 hover:text-navy-800 transition p-2"
+                <a href="{{ route('katalog.index') }}" class="text-slate-500 hover:text-navy-800 transition p-2"
                     aria-label="Cari layanan">
                     <i data-lucide="search" class="w-5 h-5"></i>
                 </a>
